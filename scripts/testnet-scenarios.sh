@@ -9,6 +9,7 @@
 #   C  disputed, arbiter stays silent past its deadline   -> agreed default applies
 #   D  settled, buyer disputes, arbiter rules             -> arbiter's amount is paid
 #   E  bad terms and a withdrawn proposal
+#   F  buyer disputes straight after shipment; factors are still posted  -> default applies
 #
 # Usage: scripts/testnet-scenarios.sh        (LOCKBOX=<id> to target another deployment)
 set -euo pipefail
@@ -17,7 +18,8 @@ cd "$(dirname "$0")/.."
 CFG="$PWD/.testnet-keys"
 NET=(--network testnet --config-dir "$CFG")
 UNIT=10000000
-LOCKBOX=${LOCKBOX:-CBGIRWDLDCPCRJGTJEUPDNFQVT3CM55HRQQRK47VVKK36XXX2P6NLKGG}
+# Defaults to the contract deployed by the last testnet-demo.sh run.
+LOCKBOX=${LOCKBOX:-$(grep -o 'lockbox  C[A-Z0-9]*' testnet-run.log | awk '{print $2}')}
 OUT=""; ID=""
 
 say()  { printf '\n== %s\n' "$*"; }
@@ -92,6 +94,16 @@ run seller dispute --id "$C" --by "$SELLER" --reason "$(sha 'buyer will not agre
 C_DEADLINE=$(( $(date +%s) + 30 ))
 reject TooEarly seller expire --id "$C"
 
+say "F. Buyer disputes straight after shipment, before any factor is in"
+NOW=$(date +%s)
+open_trade "$(terms $((NOW + 600)) $((NOW + 1200)) 0 60 false)"; F=$ID
+run verifier ship --id "$F" --doc_hash "$(sha 'booking F')"
+run buyer dispute --id "$F" --by "$BUYER" --reason "$(sha 'pre-emptive')"
+F_DEADLINE=$(( $(date +%s) + 60 ))
+note "the verifier and tracker can still post the two factors:"
+run verifier confirm_documents --id "$F" --doc_hash "$(sha 'B/L F')"
+run tracker confirm_arrival --id "$F" --evidence "$(sha 'discharged F')"
+
 # ---- While those deadlines run: a dispute the arbiter does resolve ----------
 say "D. Settled at 950, buyer disputes, arbiter rules 700"
 NOW=$(date +%s)
@@ -147,6 +159,13 @@ run buyer expire --id "$A"
 note "final  $(final "$A") (the advance only, not the default of 800)"
 payout "$A"
 expect_state "$A" Paid
+
+say "F. The arbiter's deadline has passed on the early dispute"
+wait_past "$F_DEADLINE"
+run seller expire --id "$F"
+note "final  $(final "$F") (arrival is on record, so the default of 800, not the advance)"
+payout "$F"
+expect_state "$F" Paid
 
 say "All scenarios behaved as expected"
 note "https://stellar.expert/explorer/testnet/contract/$LOCKBOX"

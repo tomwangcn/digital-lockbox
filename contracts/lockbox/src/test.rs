@@ -294,6 +294,26 @@ fn silent_arbiter_cannot_strand_a_disputed_trade() {
 }
 
 #[test]
+fn an_early_dispute_cannot_keep_the_verification_factors_out() {
+    let w = setup();
+    let id = w.open(100_000, 60_000, 80_000);
+    w.lockbox.ship(&id, &w.hash(2));
+    // The buyer disputes the moment the goods ship, before any factor is in.
+    w.lockbox.dispute(&id, &w.buyer, &w.hash(6));
+
+    // The verifier and tracker can still do their jobs.
+    w.lockbox.confirm_documents(&id, &w.hash(3));
+    w.lockbox.confirm_arrival(&id, &w.hash(4));
+
+    // The arbiter never rules. Arrival is on record, so the default applies,
+    // not "advance only".
+    w.at(T0 + 3 * DAY + 1);
+    w.lockbox.expire(&id);
+    assert_eq!(w.lockbox.get(&id).final_amount, 80_000 * USDC);
+    assert_eq!(w.lockbox.payout(&id), (30_000 * USDC, 20_000 * USDC));
+}
+
+#[test]
 fn nothing_moves_until_the_seller_accepts_the_terms() {
     let w = setup();
     let id = w.propose(&w.roles, &w.terms(100_000, 60_000, 80_000));

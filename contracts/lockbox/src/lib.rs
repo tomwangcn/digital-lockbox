@@ -353,7 +353,7 @@ impl Lockbox {
     pub fn confirm_documents(env: Env, id: u64, doc_hash: BytesN<32>) -> Result<(), Error> {
         let mut t = load(&env, id)?;
         t.roles.verifier.require_auth();
-        if t.state != State::InTransit {
+        if !verifiable(&t) {
             return Err(Error::WrongState);
         }
         t.docs_ok = true;
@@ -366,7 +366,7 @@ impl Lockbox {
     pub fn confirm_arrival(env: Env, id: u64, evidence: BytesN<32>) -> Result<(), Error> {
         let mut t = load(&env, id)?;
         t.roles.tracker.require_auth();
-        if t.state != State::InTransit {
+        if !verifiable(&t) {
             return Err(Error::WrongState);
         }
         t.arrived = true;
@@ -549,6 +549,13 @@ fn token(env: &Env) -> token::Client<'_> {
 
 fn is_approved(env: &Env, who: &Address) -> bool {
     env.storage().persistent().get(&Key::Approved(who.clone())).unwrap_or(false)
+}
+
+/// The two factors can be posted in transit and also while disputed.
+/// Otherwise a party could dispute straight after shipment to keep the
+/// factors out, and turn the fallback into "advance only".
+fn verifiable(t: &Trade) -> bool {
+    matches!(t.state, State::InTransit | State::Disputed)
 }
 
 /// What a trade settles at when the people who should decide do not: the
