@@ -1,0 +1,3 @@
+target/
+.testnet-keys/
+test_snapshots/

@@ -1,0 +1,114 @@
+
+== Target
+   lockbox CBGIRWDLDCPCRJGTJEUPDNFQVT3CM55HRQQRK47VVKK36XXX2P6NLKGG
+   trade 1 from the demo run is Paid
+
+== A. Shipped, but arrival is never verified
+   event  Opened (opened), id: 2, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/3337c5f43819117afa3b4f69439d639565393a347fe6e7f773ae163db5f67bfe
+   event  Accepted (accepted), id: 2
+   tx     https://stellar.expert/explorer/testnet/tx/8c00d221ace3e7f4a5527f9cc2e2d9f57fb2eb76a7d9fe7c60964ad06a15ea31
+   trade  2
+   event  Shipped (shipped), id: 2, advance: "5000000000", doc_hash: "5ae51e663b91a9033748683d1893d56916a26642c4bc39f816ed69f7087aad85"
+   tx     https://stellar.expert/explorer/testnet/tx/78759dad97c45c1f7ec5a41e1f108d8f8878191e4e58f3614b1f725f69e06503
+   nobody posts documents or arrival; trying to expire before settle-by:
+   rejected: TooEarly
+
+== B. Funded and accepted, never shipped
+   event  Opened (opened), id: 3, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/1b01a1e56d3c12fb74902cc26f5d92dd8fbcb7016dc4cb40bec4084495ab9f77
+   event  Accepted (accepted), id: 3
+   tx     https://stellar.expert/explorer/testnet/tx/970cdf716fd2d5fc23b5dcb4614db75cb55ca5ebc7e23bf10c80c2bf08335598
+   trade  3
+   rejected: TooEarly
+
+== C. Disputed in transit, and the arbiter stays silent
+   event  Opened (opened), id: 4, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/75476a9ac649c99cd8ac9ff5432601a2f9d55d5606008b40f5968f73c1e68372
+   event  Accepted (accepted), id: 4
+   tx     https://stellar.expert/explorer/testnet/tx/0696a3fbeb39821333bde9eea7f9560497fc52be6f825a57cae261c32d4d695f
+   trade  4
+   event  Shipped (shipped), id: 4, advance: "5000000000", doc_hash: "2f475e444291450bbc17ac3e787d58f0adafb1b19db5995d5ffbccac2d3ed81d"
+   tx     https://stellar.expert/explorer/testnet/tx/6a884f2ead372f75c576f80cdac63d783ee82e8ffaa459409f8c0a0dfedd7f6d
+   event  Attested (attested), id: 4, arrival: false, evidence: "f9065b7d63fcaa98135da11627458bcab5f547491da161f2343d38f6a79e17ea"
+   tx     https://stellar.expert/explorer/testnet/tx/7f87ff60205200f6fab9cfcd64070328f5d09a19c2250073b9edc604112c6b76
+   event  Attested (attested), id: 4, arrival: true, evidence: "630094df99890cf5cbd8e290787b5db6822f6a893e8e1a996afcba53e30e0617"
+   tx     https://stellar.expert/explorer/testnet/tx/c3e9841074ea40a75fbf2da77cca66f0b7794e1963b5d9ad73483b0c54aa8c4f
+   event  Disputed (disputed), id: 4, by: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", reason: "afe4d5306132eb83726edf9d25ef2455f7327ddb0e6af7af0117bd871bcc9b59"
+   tx     https://stellar.expert/explorer/testnet/tx/197611baddf19fa4c4dc5dce1fa635ed5b99cbe0d4b1d125713d5fbb93eef2d0
+   rejected: TooEarly
+
+== D. Settled at 950, buyer disputes, arbiter rules 700
+   event  Opened (opened), id: 5, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/9ad929642008970deb3feb143aca0fa022f084c1351f1d21cedbd2b43e506024
+   event  Accepted (accepted), id: 5
+   tx     https://stellar.expert/explorer/testnet/tx/9dd95f52039c1ca9842046a42e110afa7f4265a984c307221578eb4c6d638b21
+   trade  5
+   event  Shipped (shipped), id: 5, advance: "5000000000", doc_hash: "8b24ce337275c6ed1a6cdda60e76cc5bbfdc47f03b6ad2a0e46d8fa5a1b911b2"
+   tx     https://stellar.expert/explorer/testnet/tx/28989a85040557332b2e187c7849987f206ed529dc0c03e377c2ea24d602a180
+   event  Attested (attested), id: 5, arrival: false, evidence: "55ed73ff18b5f4e40fe2dfdfc9edc8a95e75306955d3694ca2c2006e1544e202"
+   tx     https://stellar.expert/explorer/testnet/tx/ae30ab0088e7c7d9f4e774e796c92fa0f3d679cdba755fb6d72292cda2925b9d
+   event  Attested (attested), id: 5, arrival: true, evidence: "9c172d9945e14f8e2c238300ce3ea8b3ae05d849ee6252ca058c78c76e102aed"
+   tx     https://stellar.expert/explorer/testnet/tx/716248227b6e3dace74d8d189a042f2f671eece8d266aea5452aa2f9a789d538
+   event  Attested (attested), id: 5, arrival: false, evidence: "b5b508e3cbaf86e4166701518573f1452b51233b25e8462f9f32b3f5c217dd45"
+   event  Settled (settled), id: 5, final_amount: "9500000000", payable_at: 1796050555
+   tx     https://stellar.expert/explorer/testnet/tx/b005a6ca822ded4c4dd2ab5bc59fa5aeb34135625b155e41f0abc6cd6872957a
+   payout inside the dispute window:
+   rejected: TooEarly
+   a stranger (the tracker's account) tries to dispute:
+   rejected: NotParty
+   event  Disputed (disputed), id: 5, by: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", reason: "1c0a87722ace707a3a9e638791f75182e28ac927df390a7710d6c18141e5ad64"
+   tx     https://stellar.expert/explorer/testnet/tx/d2a555cf9abc089e76d2375e7652ad9cdc10f7864b0458f1a49bbfe15081af49
+   payout while disputed:
+   rejected: WrongState
+   arbiter tries to rule below the advance already paid:
+   rejected: OutOfBounds
+   event  Settled (settled), id: 5, final_amount: "7000000000", payable_at: 1796049965
+   tx     https://stellar.expert/explorer/testnet/tx/536c43e8012fc60ea0ffe1dc6560c240009c66250653cf540631a6590dd5aebf
+   event  PaidOut (paid_out), id: 5, to_seller: "2000000000", to_buyer: "3000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/9105405c428f7b9c11090ad43acf4da698ad00adc8126238a554306115afc02b
+   paid   [to_seller, to_buyer] = ["2000000000","3000000000"]
+   state  Paid
+
+== E. Bad terms, and a proposal withdrawn before acceptance
+   buyer names itself arbiter:
+   rejected: BadTerms
+   event  Opened (opened), id: 6, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/bcdb83809134ce5c7456afbe841cf2977d83ac0c2751f7f58fc5ea30a793f2c3
+   trade  6 (proposed, not accepted)
+   verifier tries to ship an unaccepted trade:
+   rejected: WrongState
+   event  Refunded (refunded), id: 6, amount: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/94665d55e3310b2e3c1c7522966fde38883892a76faf33dd9846d54346d552bb
+   state  Refunded
+   seller tries to accept after the buyer withdrew:
+   rejected: WrongState
+
+== B. Ship-by has passed: anyone can refund the buyer
+   event  Refunded (refunded), id: 3, amount: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/4d7ff8cddd0dfc521716c8267b46473c07f88c999a8a00f8365c7b3fef2413b2
+   state  Refunded
+   verifier tries to ship after the refund:
+   rejected: WrongState
+
+== C. The arbiter's deadline has passed: the agreed default applies
+   event  Settled (settled), id: 4, final_amount: "8000000000", payable_at: 1796050000
+   tx     https://stellar.expert/explorer/testnet/tx/4c47aae3d8806875d653bcb7f4ac3a0c38be355b5e4df8d8a9ac6fdc40d70904
+   final  800 (arrival was verified, so the default of 800)
+   event  PaidOut (paid_out), id: 4, to_seller: "3000000000", to_buyer: "2000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/fc7cecaf6acdd7236c4ad1e6482aa4f7b793e9e914cd49e6121f46f3b3346863
+   paid   [to_seller, to_buyer] = ["3000000000","2000000000"]
+   state  Paid
+
+== A. Settle-by has passed with no verified arrival
+   waiting 15s for the deadline to pass
+   event  Settled (settled), id: 2, final_amount: "5000000000", payable_at: 1796050025
+   tx     https://stellar.expert/explorer/testnet/tx/d2da8ce65485201d87f23b1db78a244816064baaa3439560e4b546176e296f30
+   final  500 (the advance only, not the default of 800)
+   event  PaidOut (paid_out), id: 2, to_seller: "0", to_buyer: "5000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/9360385b37f8a64b2074263914af6b0ff406db8dcce0719df87d45c865ffff56
+   paid   [to_seller, to_buyer] = ["0","5000000000"]
+   state  Paid
+
+== All scenarios behaved as expected
+   https://stellar.expert/explorer/testnet/contract/CBGIRWDLDCPCRJGTJEUPDNFQVT3CM55HRQQRK47VVKK36XXX2P6NLKGG

@@ -1,0 +1,86 @@
+
+== Identities (funded by friendbot)
+   admin      GBWTVVM7JZGDEDFCQTRLLU5FCW7B4DWPWHRIRAUEPXGE7OFIOR42RTGL
+   buyer      GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2
+   seller     GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V
+   verifier   GC7RPBRP5PE3OHWIK5OGUBI3GS4I65URWP3U3YJFQW7RSBMLLAIL5JMP
+   tracker    GBXH7ZMVMYJ2EZYUW2WPBVAUJ7GY7GSUMTR67H5CJPW2E7LFDKTB4KAV
+   inspector  GBQVFBMEDFK23CFWQJKJHCBDF2B7QVM37HNZ2INIBOQJACLN45JGJD3D
+   arbiter    GCWA4DLMBG5FIGM3NZPVK54WHK4DXIA3KFE6ZFONSYCPAELZJEP3CCOR
+
+== Build
+   19819 bytes  target/wasm32v1-none/release/lockbox.wasm
+   5818 bytes  target/wasm32v1-none/release/mock_vault.wasm
+
+== Deploy
+   token    CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC (testnet XLM, standing in for USDC)
+   vault    CCELMHL4W4G6JIRGTX4OAVZ5CS6SORB44KVUJMONH4U3IRPYX36WWQQS
+   lockbox  CBGIRWDLDCPCRJGTJEUPDNFQVT3CM55HRQQRK47VVKK36XXX2P6NLKGG
+
+== Onboard buyer and seller (the walled garden)
+   tx     https://stellar.expert/explorer/testnet/tx/4794b500f987bcb516b2512649d26af3296fc2598cd0194c6205dded9511c73b
+   tx     https://stellar.expert/explorer/testnet/tx/f2d8075e2867773994668cabb1184bca6fdbd8287d030f82af26ae8648f74f54
+
+== Balances before
+   buyer      10000.00
+   seller     10000.00
+   vault          0.00
+   lockbox        0.00
+
+== 1. Buyer proposes the trade and locks the cap (1,000)
+   event  Opened (opened), id: 1, buyer: "GBB3UW23HHTJTFF5YAAU4XRWCHJATGOBSSCLZA5JOOZXVRVJ37HPCEY2", seller: "GB4FO3ZMV66ZD7F2FLSUMJIO5GCLUDKF4YI2534EX567YPNZOAZMRN2V", cap: "10000000000"
+   tx     https://stellar.expert/explorer/testnet/tx/aef21a04d1111b7210d4bd1f485e89db507c432ed5198a166762c8130e1caff5
+   trade id 1
+
+== 2. Verifier tries to ship before the seller has accepted the terms
+   rejected with Error(Contract, #2)
+
+== 3. Seller accepts the terms and the named roles
+   event  Accepted (accepted), id: 1
+   tx     https://stellar.expert/explorer/testnet/tx/d11e047f494913c9ab8ef805405459ad2106673e538817ccb7c57711b6ae414e
+
+== 4. Verifier confirms shipment: advance to seller, rest into the vault
+   event  Shipped (shipped), id: 1, advance: "5000000000", doc_hash: "5e1a6c118a2b6df49e500ee1f5bd94328c3e2846c3c6cf4d6d834c6f84f7929a"
+   tx     https://stellar.expert/explorer/testnet/tx/69f43298e81e3338def5cdbaaefccf3c26033843a9cbe5170abefd5ef12cb518
+   buyer       8999.50
+   seller     10500.00
+   vault        500.00
+   lockbox        0.00
+
+== 5. Inspector tries to settle before the two factors are in
+   rejected with Error(Contract, #7)
+
+== 6. Factor one: bill of lading verified. Factor two: carrier confirms discharge
+   event  Attested (attested), id: 1, arrival: false, evidence: "dae6440a6854c3d39ee81938e8fedf815046b2b57e4e444a657618485b310008"
+   tx     https://stellar.expert/explorer/testnet/tx/9a8b80796f715ac4cf1c06e0d840f8cce9bc78cfb9380a7fec543372f487dd01
+   event  Attested (attested), id: 1, arrival: true, evidence: "5718e64fb55b2203ec51da8258830c5485ed85c6c876ebc95d51717c747e06c2"
+   tx     https://stellar.expert/explorer/testnet/tx/dce5649fe2783360e51bd6e1e95202470a5ebc09674f9d17a067f065440387cd
+
+== 7. Vault earns six weeks of yield at 4.5% on 500 (2.59)
+   tx     https://stellar.expert/explorer/testnet/tx/01b42a6d985ae03cf4511c4719d05469069af2063dda3c8d25b690e3e718c5f4
+
+== 8. Inspector tries to post 599, below the agreed floor of 600
+   rejected with Error(Contract, #8)
+
+== 9. Inspector posts the final amount: 850 of a possible 1,000
+   event  Attested (attested), id: 1, arrival: false, evidence: "f8d8fe079d2c44919cbb4f9a7f8c98fe1e2f599aaa76142fabdb04f201611fad"
+   event  Settled (settled), id: 1, final_amount: "8500000000", payable_at: 1795789089
+   tx     https://stellar.expert/explorer/testnet/tx/feb761c5534aecbb99ea14b43cfa7906d6c3713738139d457a7a4ceee9b89ffd
+
+== 10. Payout (anyone can trigger it; here the seller does)
+   event  PaidOut (paid_out), id: 1, to_seller: "3500000000", to_buyer: "1525900000"
+   tx     https://stellar.expert/explorer/testnet/tx/cdaa8add49e4b8f710f659903490c28f8048820bb4292505fcb4007ba4f01e80
+   result [to_seller, to_buyer] = ["3500000000","1525900000"]
+
+== Balances after
+   buyer       9152.09
+   seller     10850.00
+   vault          0.00
+   lockbox        0.00
+
+== Network fees charged
+   open     0.4968 XLM
+   ship     0.0215 XLM
+   payout   0.0017 XLM
+
+Explorer: https://stellar.expert/explorer/testnet/contract/CBGIRWDLDCPCRJGTJEUPDNFQVT3CM55HRQQRK47VVKK36XXX2P6NLKGG
